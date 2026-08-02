@@ -63,7 +63,14 @@ Sincronizá / importá el código del repo labadmin-lovable y dejalo corriendo.
 
 Por defecto guarda todo en **localStorage** del navegador (funciona al toque en el preview de Lovable, sin configurar backend).
 
-Si querés base en la nube:
+**Aislamiento por cuenta:** doctores, tipos de trabajo y trabajos tienen `userId`. Al cambiar de cuenta solo ves tus datos (no se mezclan con otra cuenta del mismo navegador).
+
+**Google Sign-In:** botón en login/registro. Configurá en `.env`:
+
+- Supabase Auth con proveedor Google (`VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`), o
+- `VITE_GOOGLE_CLIENT_ID` (Google Cloud OAuth web client)
+
+Si querés base en la nube (sync entre dispositivos):
 
 1. En Lovable activá **Cloud / Supabase**.
 2. Corré el SQL de `supabase/migrations/001_labadmin.sql`.

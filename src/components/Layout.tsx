@@ -67,11 +67,32 @@ export function Layout() {
         </nav>
 
         <div className="border-t border-slate-800 p-4">
-          <div className="truncate text-sm font-medium">{user?.name}</div>
-          <div className="mb-3 truncate text-xs text-slate-400">{user?.email}</div>
+          <div className="flex items-center gap-3">
+            {user?.avatarUrl ? (
+              <img
+                src={user.avatarUrl}
+                alt=""
+                className="h-9 w-9 rounded-full object-cover ring-2 ring-slate-700"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-700 text-sm font-semibold text-teal-200">
+                {(user?.name || "?").slice(0, 1).toUpperCase()}
+              </div>
+            )}
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-medium">{user?.name}</div>
+              <div className="truncate text-xs text-slate-400">{user?.email}</div>
+              {user?.provider === "google" && (
+                <div className="mt-0.5 text-[10px] uppercase tracking-wide text-slate-500">
+                  Google
+                </div>
+              )}
+            </div>
+          </div>
           <button
             onClick={logout}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-800 px-3 py-2 text-sm transition hover:bg-slate-700"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-800 px-3 py-2 text-sm transition hover:bg-slate-700"
           >
             <LogOut size={16} />
             Cerrar sesión
