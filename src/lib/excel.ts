@@ -1,6 +1,7 @@
 import * as XLSX from "xlsx";
+import { getPaymentMethodLabel, getTransactionCategoryLabel } from "./constants";
 import { formatDate } from "./utils";
-import type { Doctor, Job, WorkType } from "@/types";
+import type { Doctor, Job, Transaction, WorkType } from "@/types";
 
 function download(rows: Record<string, string | number>[], filename: string, sheet: string) {
   const ws = XLSX.utils.json_to_sheet(rows);
@@ -75,5 +76,30 @@ export function exportWorkTypesExcel(workTypes: WorkType[], jobs: Job[]) {
     })),
     "tipos-trabajo",
     "Tipos"
+  );
+}
+
+export function exportTransactionsExcel(
+  transactions: Transaction[],
+  doctors: Doctor[],
+  jobs: Job[]
+) {
+  const doctorMap = Object.fromEntries(doctors.map((d) => [d.id, d]));
+  const jobMap = Object.fromEntries(jobs.map((j) => [j.id, j]));
+
+  download(
+    transactions.map((t) => ({
+      Tipo: t.kind === "income" ? "Ingreso" : "Gasto",
+      Fecha: formatDate(t.date),
+      Monto: t.amount,
+      Categoria: getTransactionCategoryLabel(t.kind, t.category),
+      Descripcion: t.description,
+      "Medio de pago": getPaymentMethodLabel(t.paymentMethod),
+      Doctor: t.doctorId ? doctorMap[t.doctorId]?.name ?? "" : "",
+      Trabajo: t.jobId ? jobMap[t.jobId]?.code ?? "" : "",
+      Notas: t.notes ?? "",
+    })),
+    "finanzas",
+    "Movimientos"
   );
 }

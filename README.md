@@ -31,7 +31,12 @@ http://localhost:8080
 2. **Tipos de trabajo** — agregá los tuyos  
 3. **Doctores** — cargá el listado  
 4. **Trabajos** — administrá casos  
-5. **Excel** y **Notificaciones**
+5. **Finanzas** — ingresos y gastos del lab  
+6. **Excel** y **Notificaciones**
+
+### Móvil
+
+La UI es responsive: en pantallas chicas hay barra inferior (Inicio, Trabajos, Finanzas, Doctores), menú lateral, cards en lugar de tablas y modales tipo bottom sheet.
 
 ### Datos por cuenta
 
@@ -48,8 +53,8 @@ Copiá `.env.example` a `.env` y elegí una opción:
 
 ```
 src/
-  pages/         Login, Register, Dashboard, Trabajos, Doctores, Tipos, Notificaciones
-  components/    Layout, Modal, Badges...
+  pages/         Login, Register, Dashboard, Trabajos, Finanzas, Doctores, Tipos, Notificaciones
+  components/    Layout (desktop + móvil), Modal, Badges...
   context/       Estado global + localStorage
   lib/           Excel, utils, constants
 supabase/        Migración SQL opcional para Cloud

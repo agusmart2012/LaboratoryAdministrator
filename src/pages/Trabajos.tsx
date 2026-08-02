@@ -2,7 +2,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { Download, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Modal } from "@/components/Modal";
-import { PriorityBadge } from "@/components/Badges";
+import { PriorityBadge, StatusBadge } from "@/components/Badges";
 import { useApp } from "@/context/AppContext";
 import { JOB_STATUSES, PRIORITIES } from "@/lib/constants";
 import { exportJobsExcel } from "@/lib/excel";
@@ -133,30 +133,50 @@ export default function Trabajos() {
     );
   }
 
+  function updateStatus(job: Job, nextStatus: string) {
+    upsertJob(
+      {
+        patientName: job.patientName,
+        doctorId: job.doctorId,
+        workTypeId: job.workTypeId,
+        description: job.description,
+        status: nextStatus,
+        priority: job.priority,
+        dueDate: job.dueDate,
+        price: job.price,
+        toothNumbers: job.toothNumbers,
+        shade: job.shade,
+        notes: job.notes,
+      },
+      job.id
+    );
+    toast.success(`Estado → ${nextStatus}`);
+  }
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Trabajos</h1>
+          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Trabajos</h1>
           <p className="mt-1 text-sm text-slate-500">Gestión de casos del laboratorio</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
-            className="btn-secondary"
+            className="btn-secondary flex-1 sm:flex-none"
             onClick={() => exportJobsExcel(store.jobs, store.doctors, store.workTypes)}
           >
             <Download size={16} />
-            Exportar Excel
+            Excel
           </button>
-          <button className="btn-primary" onClick={openCreate}>
+          <button className="btn-primary flex-1 sm:flex-none" onClick={openCreate}>
             <Plus size={16} />
-            Nuevo trabajo
+            Nuevo
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-5">
-        <div className="relative lg:col-span-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="relative sm:col-span-2 lg:col-span-2">
           <Search
             size={16}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
@@ -194,7 +214,100 @@ export default function Trabajos() {
         </select>
       </div>
 
-      <div className="card overflow-hidden">
+      {/* Mobile cards */}
+      <div className="space-y-3 md:hidden">
+        {jobs.length === 0 && (
+          <div className="card px-4 py-10 text-center text-sm text-slate-400">
+            No hay trabajos con esos filtros
+          </div>
+        )}
+        {jobs.map((job) => {
+          const doctor = store.doctors.find((d) => d.id === job.doctorId);
+          const type = store.workTypes.find((t) => t.id === job.workTypeId);
+          return (
+            <div
+              key={job.id}
+              className={`card p-4 ${isOverdue(job) ? "border-red-200 bg-red-50/30" : ""}`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-brand-700">{job.code}</div>
+                  <div className="truncate text-base font-semibold text-slate-900">
+                    {job.patientName}
+                  </div>
+                  <div className="mt-0.5 truncate text-xs text-slate-500">
+                    {doctor?.name ?? "—"}
+                    {doctor?.clinic ? ` · ${doctor.clinic}` : ""}
+                  </div>
+                </div>
+                <div className="shrink-0 text-right">
+                  <PriorityBadge priority={job.priority} />
+                  <div className="mt-1 text-sm font-semibold text-slate-800">
+                    {formatCurrency(job.price)}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                <StatusBadge status={job.status} />
+                <span>{type?.name ?? "—"}</span>
+                <span
+                  className={
+                    isOverdue(job) ? "font-medium text-red-600" : "text-slate-500"
+                  }
+                >
+                  Entrega: {formatDate(job.dueDate)}
+                </span>
+              </div>
+
+              {job.toothNumbers && (
+                <div className="mt-2 text-xs text-slate-400">Piezas: {job.toothNumbers}</div>
+              )}
+
+              <div className="mt-3">
+                <label className="mb-1 block text-[11px] font-medium text-slate-500">
+                  Cambiar estado
+                </label>
+                <select
+                  className="input py-2 text-sm"
+                  value={job.status}
+                  onChange={(e) => updateStatus(job, e.target.value)}
+                >
+                  {JOB_STATUSES.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="mt-3 flex gap-2">
+                <button
+                  className="btn-secondary flex-1 py-2 text-xs"
+                  onClick={() => openEdit(job)}
+                >
+                  <Pencil size={14} />
+                  Editar
+                </button>
+                <button
+                  className="btn-secondary flex-1 py-2 text-xs text-red-600"
+                  onClick={() => {
+                    if (!confirm(`¿Eliminar ${job.code}?`)) return;
+                    removeJob(job.id);
+                    toast.success("Trabajo eliminado");
+                  }}
+                >
+                  <Trash2 size={14} />
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop table */}
+      <div className="card hidden overflow-hidden md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-slate-500">
@@ -244,25 +357,7 @@ export default function Trabajos() {
                       <select
                         className="max-w-[140px] rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
                         value={job.status}
-                        onChange={(e) => {
-                          upsertJob(
-                            {
-                              patientName: job.patientName,
-                              doctorId: job.doctorId,
-                              workTypeId: job.workTypeId,
-                              description: job.description,
-                              status: e.target.value,
-                              priority: job.priority,
-                              dueDate: job.dueDate,
-                              price: job.price,
-                              toothNumbers: job.toothNumbers,
-                              shade: job.shade,
-                              notes: job.notes,
-                            },
-                            job.id
-                          );
-                          toast.success(`Estado → ${e.target.value}`);
-                        }}
+                        onChange={(e) => updateStatus(job, e.target.value)}
                       >
                         {JOB_STATUSES.map((s) => (
                           <option key={s.value} value={s.value}>
@@ -463,11 +558,15 @@ export default function Trabajos() {
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <button type="button" className="btn-secondary" onClick={() => setOpen(false)}>
+          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              className="btn-secondary w-full sm:w-auto"
+              onClick={() => setOpen(false)}
+            >
               Cancelar
             </button>
-            <button type="submit" className="btn-primary">
+            <button type="submit" className="btn-primary w-full sm:w-auto">
               Guardar
             </button>
           </div>

@@ -12,6 +12,8 @@ import type {
   Doctor,
   Job,
   StoreData,
+  Transaction,
+  TransactionKind,
   User,
   WorkType,
 } from "@/types";
@@ -62,6 +64,21 @@ type AppContextValue = {
     id?: string
   ) => string | null;
   removeJob: (id: string) => void;
+  upsertTransaction: (
+    data: {
+      kind: TransactionKind;
+      amount: number;
+      category: string;
+      description: string;
+      date: string;
+      paymentMethod?: string;
+      notes?: string;
+      jobId?: string;
+      doctorId?: string;
+    },
+    id?: string
+  ) => string | null;
+  removeTransaction: (id: string) => void;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
   addNotification: (
@@ -80,6 +97,7 @@ function scopeStore(full: StoreData): StoreData {
       doctors: [],
       workTypes: [],
       jobs: [],
+      transactions: [],
       notifications: [],
     };
   }
@@ -88,6 +106,7 @@ function scopeStore(full: StoreData): StoreData {
     doctors: full.doctors.filter((d) => d.userId === uidSession),
     workTypes: full.workTypes.filter((w) => w.userId === uidSession),
     jobs: full.jobs.filter((j) => j.userId === uidSession),
+    transactions: (full.transactions || []).filter((t) => t.userId === uidSession),
     notifications: full.notifications.filter(
       (n) => !n.userId || n.userId === uidSession
     ),
@@ -705,6 +724,99 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [commit, requireUserId]
   );
 
+  const upsertTransaction = useCallback(
+    (
+      data: {
+        kind: TransactionKind;
+        amount: number;
+        category: string;
+        description: string;
+        date: string;
+        paymentMethod?: string;
+        notes?: string;
+        jobId?: string;
+        doctorId?: string;
+      },
+      id?: string
+    ) => {
+      const ownerId = requireUserId();
+      if (!ownerId) return "Sin sesión";
+
+      if (!data.amount || data.amount <= 0) return "El monto debe ser mayor a 0";
+      if (!data.category?.trim()) return "La categoría es obligatoria";
+      if (!data.description?.trim()) return "La descripción es obligatoria";
+      if (!data.date) return "La fecha es obligatoria";
+      if (data.kind !== "income" && data.kind !== "expense") {
+        return "Tipo de movimiento inválido";
+      }
+
+      const payload = {
+        kind: data.kind,
+        amount: Number(data.amount),
+        category: data.category.trim(),
+        description: data.description.trim(),
+        date: data.date.includes("T")
+          ? data.date
+          : new Date(`${data.date}T12:00:00`).toISOString(),
+        paymentMethod: data.paymentMethod?.trim() || undefined,
+        notes: data.notes?.trim() || undefined,
+        jobId: data.jobId || undefined,
+        doctorId: data.doctorId || undefined,
+      };
+
+      if (id) {
+        const owns = (fullStore.transactions || []).some(
+          (t) => t.id === id && t.userId === ownerId
+        );
+        if (!owns) return "Movimiento no encontrado";
+
+        commit((prev) => ({
+          ...prev,
+          transactions: (prev.transactions || []).map((t) =>
+            t.id === id && t.userId === ownerId ? { ...t, ...payload } : t
+          ),
+        }));
+        return null;
+      }
+
+      const tx: Transaction = {
+        id: uid("tx"),
+        userId: ownerId,
+        ...payload,
+        createdAt: new Date().toISOString(),
+      };
+
+      commit((prev) => ({
+        ...prev,
+        transactions: [tx, ...(prev.transactions || [])],
+      }));
+
+      addNotification({
+        title: data.kind === "income" ? "Ingreso registrado" : "Gasto registrado",
+        message: `${data.description.trim()} — $${Number(data.amount).toLocaleString("es-AR")}`,
+        type: data.kind === "income" ? "SUCCESS" : "INFO",
+        link: "/finanzas",
+        userId: ownerId,
+      });
+      return null;
+    },
+    [addNotification, commit, fullStore.transactions, requireUserId]
+  );
+
+  const removeTransaction = useCallback(
+    (id: string) => {
+      const ownerId = requireUserId();
+      if (!ownerId) return;
+      commit((prev) => ({
+        ...prev,
+        transactions: (prev.transactions || []).filter(
+          (t) => !(t.id === id && t.userId === ownerId)
+        ),
+      }));
+    },
+    [commit, requireUserId]
+  );
+
   const markNotificationRead = useCallback(
     (id: string) => {
       const ownerId = requireUserId();
@@ -800,6 +912,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     removeWorkType,
     upsertJob,
     removeJob,
+    upsertTransaction,
+    removeTransaction,
     markNotificationRead,
     markAllNotificationsRead,
     addNotification,

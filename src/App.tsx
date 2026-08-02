@@ -9,6 +9,7 @@ import Dashboard from "@/pages/Dashboard";
 import Trabajos from "@/pages/Trabajos";
 import Doctores from "@/pages/Doctores";
 import Tipos from "@/pages/Tipos";
+import Finanzas from "@/pages/Finanzas";
 import Notificaciones from "@/pages/Notificaciones";
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
             <Route element={<Layout />}>
               <Route path="/" element={<Dashboard />} />
               <Route path="/trabajos" element={<Trabajos />} />
+              <Route path="/finanzas" element={<Finanzas />} />
               <Route path="/doctores" element={<Doctores />} />
               <Route path="/tipos" element={<Tipos />} />
               <Route path="/notificaciones" element={<Notificaciones />} />
@@ -30,7 +32,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
-      <Toaster richColors position="bottom-right" />
+      <Toaster richColors position="top-center" closeButton />
     </AppProvider>
   );
 }

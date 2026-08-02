@@ -67,24 +67,24 @@ export default function Doctores() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Doctores</h1>
+          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Doctores</h1>
           <p className="mt-1 text-sm text-slate-500">
             Administrá el listado de odontólogos y clínicas
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
-            className="btn-secondary"
+            className="btn-secondary flex-1 sm:flex-none"
             onClick={() => exportDoctorsExcel(store.doctors, store.jobs)}
           >
             <Download size={16} />
-            Exportar Excel
+            Excel
           </button>
-          <button className="btn-primary" onClick={openCreate}>
+          <button className="btn-primary flex-1 sm:flex-none" onClick={openCreate}>
             <Plus size={16} />
-            Agregar doctor
+            Agregar
           </button>
         </div>
       </div>
@@ -102,7 +102,7 @@ export default function Doctores() {
             placeholder="Buscar por nombre, clínica, email..."
           />
         </div>
-        <label className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">
+        <label className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600">
           <input
             type="checkbox"
             checked={showInactive}
@@ -112,7 +112,65 @@ export default function Doctores() {
         </label>
       </div>
 
-      <div className="card overflow-hidden">
+      {/* Mobile cards */}
+      <div className="space-y-3 md:hidden">
+        {list.length === 0 && (
+          <div className="card px-4 py-10 text-center text-sm text-slate-400">
+            No hay doctores. Agregá el primero.
+          </div>
+        )}
+        {list.map((d) => {
+          const jobCount = store.jobs.filter((j) => j.doctorId === d.id).length;
+          return (
+            <div key={d.id} className="card p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="truncate font-semibold text-slate-900">{d.name}</div>
+                  <div className="mt-0.5 text-xs text-slate-500">
+                    {d.clinic || "Sin clínica"}
+                  </div>
+                </div>
+                <span
+                  className={
+                    d.active
+                      ? "shrink-0 text-xs font-medium text-emerald-700"
+                      : "shrink-0 text-xs font-medium text-slate-500"
+                  }
+                >
+                  {d.active ? "Activo" : "Inactivo"}
+                </span>
+              </div>
+              <div className="mt-2 space-y-0.5 text-xs text-slate-600">
+                {d.email && <div>{d.email}</div>}
+                {d.phone && <div>{d.phone}</div>}
+                <div className="text-slate-400">{jobCount} trabajo(s)</div>
+              </div>
+              <div className="mt-3 flex gap-2">
+                <button
+                  className="btn-secondary flex-1 py-2 text-xs"
+                  onClick={() => openEdit(d)}
+                >
+                  <Pencil size={14} />
+                  Editar
+                </button>
+                <button
+                  className="btn-secondary flex-1 py-2 text-xs text-red-600"
+                  onClick={() => {
+                    if (!confirm(`¿Eliminar o desactivar a ${d.name}?`)) return;
+                    toast.message(removeDoctor(d.id));
+                  }}
+                >
+                  <Trash2 size={14} />
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop table */}
+      <div className="card hidden overflow-hidden md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-slate-500">
@@ -240,11 +298,15 @@ export default function Doctores() {
             />
             Activo
           </label>
-          <div className="flex justify-end gap-2 pt-2">
-            <button type="button" className="btn-secondary" onClick={() => setOpen(false)}>
+          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              className="btn-secondary w-full sm:w-auto"
+              onClick={() => setOpen(false)}
+            >
               Cancelar
             </button>
-            <button type="submit" className="btn-primary">
+            <button type="submit" className="btn-primary w-full sm:w-auto">
               Guardar
             </button>
           </div>

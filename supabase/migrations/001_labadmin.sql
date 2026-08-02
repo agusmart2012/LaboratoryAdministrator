@@ -63,14 +63,31 @@ create table if not exists public.notifications (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.transactions (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('income', 'expense')),
+  amount numeric not null check (amount > 0),
+  category text not null,
+  description text not null,
+  date timestamptz not null default now(),
+  payment_method text,
+  notes text,
+  job_id uuid references public.jobs(id) on delete set null,
+  doctor_id uuid references public.doctors(id) on delete set null,
+  user_id uuid references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
 alter table public.profiles enable row level security;
 alter table public.doctors enable row level security;
 alter table public.work_types enable row level security;
 alter table public.jobs enable row level security;
 alter table public.notifications enable row level security;
+alter table public.transactions enable row level security;
 
 create policy "profiles own" on public.profiles for all using (auth.uid() = id) with check (auth.uid() = id);
 create policy "doctors own" on public.doctors for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "work_types own" on public.work_types for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "jobs own" on public.jobs for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "notifications own" on public.notifications for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "transactions own" on public.transactions for all using (auth.uid() = user_id) with check (auth.uid() = user_id);

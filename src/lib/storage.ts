@@ -8,6 +8,7 @@ const empty: StoreData = {
   doctors: [],
   workTypes: [],
   jobs: [],
+  transactions: [],
   notifications: [],
   sessionUserId: null,
 };
@@ -34,6 +35,7 @@ function migrateStore(raw: StoreData): StoreData {
     doctors: stamp(raw.doctors),
     workTypes: stamp(raw.workTypes),
     jobs: stamp(raw.jobs),
+    transactions: stamp(raw.transactions),
     notifications: raw.notifications || [],
     sessionUserId: raw.sessionUserId ?? null,
   };
@@ -51,6 +53,9 @@ export function claimUnassignedData(data: StoreData, userId: string): StoreData 
     ),
     jobs: data.jobs.map((j) =>
       !j.userId || j.userId === "unassigned" ? { ...j, userId } : j
+    ),
+    transactions: (data.transactions || []).map((t) =>
+      !t.userId || t.userId === "unassigned" ? { ...t, userId } : t
     ),
   };
 }

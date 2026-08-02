@@ -67,11 +67,30 @@ export type AppNotification = {
   createdAt: string;
 };
 
+export type TransactionKind = "income" | "expense";
+
+export type Transaction = {
+  id: string;
+  userId: string;
+  kind: TransactionKind;
+  amount: number;
+  category: string;
+  description: string;
+  date: string;
+  paymentMethod?: string;
+  notes?: string;
+  /** Optional link to a job (e.g. cobro de un trabajo) */
+  jobId?: string;
+  doctorId?: string;
+  createdAt: string;
+};
+
 export type StoreData = {
   users: User[];
   doctors: Doctor[];
   workTypes: WorkType[];
   jobs: Job[];
+  transactions: Transaction[];
   notifications: AppNotification[];
   sessionUserId: string | null;
 };

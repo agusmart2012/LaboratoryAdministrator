@@ -14,10 +14,55 @@ export const PRIORITIES = [
   { value: "URGENTE", label: "Urgente", className: "bg-red-100 text-red-700" },
 ] as const;
 
+export const INCOME_CATEGORIES = [
+  { value: "TRABAJOS", label: "Cobros de trabajos" },
+  { value: "DOCTORES", label: "Pagos de doctores" },
+  { value: "ADELANTOS", label: "Adelantos" },
+  { value: "OTROS_INGRESOS", label: "Otros ingresos" },
+] as const;
+
+export const EXPENSE_CATEGORIES = [
+  { value: "MATERIALES", label: "Materiales" },
+  { value: "EQUIPOS", label: "Equipos / mantenimiento" },
+  { value: "SERVICIOS", label: "Servicios (luz, gas, internet)" },
+  { value: "ALQUILER", label: "Alquiler" },
+  { value: "PERSONAL", label: "Personal / sueldos" },
+  { value: "TRANSPORTE", label: "Transporte / envíos" },
+  { value: "IMPUESTOS", label: "Impuestos" },
+  { value: "OTROS_GASTOS", label: "Otros gastos" },
+] as const;
+
+export const PAYMENT_METHODS = [
+  { value: "EFECTIVO", label: "Efectivo" },
+  { value: "TRANSFERENCIA", label: "Transferencia" },
+  { value: "TARJETA", label: "Tarjeta" },
+  { value: "CHEQUE", label: "Cheque" },
+  { value: "MERCADOPAGO", label: "Mercado Pago" },
+  { value: "OTRO", label: "Otro" },
+] as const;
+
 export function getStatus(status: string) {
   return JOB_STATUSES.find((s) => s.value === status) ?? JOB_STATUSES[0];
 }
 
 export function getPriority(priority: string) {
   return PRIORITIES.find((p) => p.value === priority) ?? PRIORITIES[1];
+}
+
+export function getIncomeCategory(value: string) {
+  return INCOME_CATEGORIES.find((c) => c.value === value) ?? INCOME_CATEGORIES[INCOME_CATEGORIES.length - 1];
+}
+
+export function getExpenseCategory(value: string) {
+  return EXPENSE_CATEGORIES.find((c) => c.value === value) ?? EXPENSE_CATEGORIES[EXPENSE_CATEGORIES.length - 1];
+}
+
+export function getTransactionCategoryLabel(kind: "income" | "expense", value: string) {
+  if (kind === "income") return getIncomeCategory(value).label;
+  return getExpenseCategory(value).label;
+}
+
+export function getPaymentMethodLabel(value?: string) {
+  if (!value) return "—";
+  return PAYMENT_METHODS.find((p) => p.value === value)?.label ?? value;
 }
